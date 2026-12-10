@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Mulling System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+<div id="authGate" class="auth-gate" hidden>
+  <form id="authForm" class="auth-card" autocomplete="off">
+    <h2><i class="fa-solid fa-shield-halved"></i> Dark Mulling System Login</h2>
+    <label for="authUser">Username</label>
+    <input id="authUser" type="text" required>
+    <label for="authPass">Password</label>
+    <input id="authPass" type="password" required>
+    <small id="authErr" class="field-err" hidden></small>
+    <button type="submit" class="launch-btn">LOGIN</button>
+    <small class="muted-note">⚠️ Client-side demo auth — use server-side auth in production.</small>
+  </form>
+</div>
+
+<div id="appRoot">
+  <header>
+    <div class="brand"><i class="fa-solid fa-robot"></i> Control panel</div>
+
+    <div class="pills">
+      <span class="pill pill-warning" id="pillWs" title="WebSocket disconnected">WS</span>
+      <span class="pill pill-offline" id="pillBrowser" title="Browser">Browser</span>
+      <span class="pill pill-offline" id="pillGuard" title="Bet Guard">Guard</span>
+      <span class="pill pill-offline" id="pillEngine" title="Bet Engine">Engine</span>
+    </div>
+
+    <div class="ctrl">
+      <div>Server: <span id="entityStatus" class="status-disconnected">○ Disconnected</span></div>
+
+      <div class="admin-wrap">
+        Admin
+        <button id="bAdmin" title="Admin panel" aria-haspopup="true" aria-expanded="false" aria-controls="adminDropdown">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+
+        <div id="adminDropdown" class="admin-dropdown" hidden>
+          <div class="admin-section-hdr">
+            <i class="fa-solid fa-user-shield"></i> User Details
+          </div>
+          <div class="admin-user-card">
+            <div class="admin-user-avatar" id="adminAvatar">A</div>
+            <div class="admin-user-info">
+              <div class="admin-user-name" id="adminUserName">admin</div>
+              <div class="admin-user-role" id="adminUserRole">Super Admin</div>
+              <div class="admin-user-meta" id="adminUserMeta">—</div>
+            </div>
+          </div>
+
+          <div class="admin-section-hdr">
+            <i class="fa-solid fa-circle-info"></i> System Status
+          </div>
+          <div class="admin-status-list" id="adminStatusList">
+            <div class="admin-status-row"><span>Guard</span><span class="val-ok">OK</span></div>
+          </div>
+
+          <div class="admin-section-hdr">
+            <i class="fa-solid fa-users"></i> User Administration
+            <button id="adminAddUser" class="admin-add-btn" title="Add user">
+              <i class="fa-solid fa-user-plus"></i>
+            </button>
+          </div>
+          <div class="admin-users-list" id="adminUsersList">
+            <div class="admin-users-empty">Loading…</div>
+          </div>
+
+          <div class="admin-footer">
+            <button id="adminRefreshUsers" class="admin-footer-btn">
+              <i class="fa-solid fa-rotate"></i> Refresh
+            </button>
+            <button id="adminLogoutBtn" class="admin-footer-btn danger">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>launcher<button id="bAuto" title="Auto"><i class="fa-solid fa-rocket"></i></button></div>
+      <div>kill<button id="bRestart" title="Stop all clickers and close their browser tabs"><i class="fa-solid fa-ban"></i></button></div>
+      <div>Stop<button id="bStop" title="Stop"><i class="fa-solid fa-power-off"></i></button></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="admin-section">
+      <div>
+        <div class="tag"><i class="fa-solid fa-compass"></i> Navigation</div>
+        <form class="box" id="adminForm" autocomplete="off" novalidate>
+
+          <label for="proxyInput">PROXY</label>
+          <div class="input-row">
+            <input id="proxyInput" class="url-input" placeholder="http://user:pass@host:port">
+          </div>
+          <div class="site-actions proxy-actions">
+            <button type="button" id="applyProxyBtn" class="launch-btn">APPLY</button>
+            <button type="button" id="resetProxyBtn" class="btn-reset"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+          <small id="proxyStatus" class="status-line">No proxy active</small>
+
+          <div class="sep"></div>
+
+          <label for="site">WEBSITE URL <span style="color:var(--red)">*</span></label>
+          <input id="site" name="site" class="url-input" placeholder="Enter betting site URL (https://...)">
+          <small id="errSite" class="field-err" hidden></small>
+          <div class="site-actions">
+            <button type="button" id="submitSiteBtn" class="launch-btn">
+              <i class="fa-solid fa-rocket"></i> LAUNCH
+            </button>
+            <button type="button" id="refreshSiteBtn" class="btn-reset" title="Reset website launch input" aria-label="Reset website launch input">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+
+          <div class="sep"></div>
+
+          <label for="matchUrl">MATCH URL</label>
+          <input id="matchUrl" class="url-input" placeholder="Copy from browser URL bar">
+          <small id="errMatchUrl" class="field-err" hidden></small>
+          <div class="btn-row">
+            <button type="button" id="verifyBtn" class="verify-btn">
+              <i class="fa-solid fa-check"></i> VERIFY
+            </button>
+            <button type="button" id="resetVerifyBtn" class="btn-reset" title="Reset Verify">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+
+          <div class="sep"></div>
+
+          <label for="matchKey">SITE MATCH KEY</label>
+          <input id="matchKey" name="matchId" readonly placeholder="Verify the match URL">
+          <small id="errMatchKey" class="field-err" hidden></small>
+
+          <label for="entityKey">SERVER MATCH KEY</label>
+          <input id="entityKey" name="entityMatchId" readonly placeholder="Click a fixture below">
+          <small id="errEntityKey" class="field-err" hidden></small>
+
+          <label for="type">MATCH FORMAT</label>
+          <input id="type" name="type" readonly>
+
+          <div class="btn-row">
+            <button type="button" id="lockBtn" class="lock-btn unlocked" aria-pressed="false">
+              <i class="fa-solid fa-lock-open"></i> LOCK
+            </button>
+            <button type="button" id="resetLockBtn" class="btn-reset" title="Reset Lock">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <div class="right-area">
+      <div class="left-stack">
+
+        <div>
+          <div class="tag"><i class="fa-solid fa-video"></i> Viewport</div>
+          <div class="viewport">
+            <div>
+              <div class="toss-status" id="tossStatus" hidden></div>
+              <div class="match-teams" id="matchTeams">-- vs --</div>
+              <div class="team" id="team">--</div>
+              <div class="score" id="score">0 - 0</div>
+              <div class="over" id="overTxt">0.0 OVER</div>
+              <div class="target-status" id="targetStatus" hidden></div>
+            </div>
+            <div class="vp-right">
+              <div class="status" id="status">Waiting for data...</div>
+              <div class="ball" id="ball"><span>-</span></div>
+              <div class="overbar">
+                <div class="overno" id="overNo">-- OVER</div>
+                <div class="overdots" id="overDots"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="fixture-engine-row">
+            <section class="fixture-panel">
+              <div class="tag">
+                <i class="fa-regular fa-file-lines"></i> Fixture
+                <button type="button" id="resetActiveMatch" class="refresh-fixtures" title="Reset active match" aria-label="Reset active match">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </button>
+                <button type="button" id="refreshFixtures" class="refresh-fixtures">Refresh</button>
+              </div>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr><th>MATCH KEY</th><th>TEAMS NAME</th><th>MATCH FORMAT</th><th>STATUS</th></tr>
+                  </thead>
+                  <tbody id="fixture"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="engine-panel">
+              <div class="tag"><i class="fa-solid fa-microchip"></i> Engine</div>
+              <form class="box engine-controls" id="engineForm" autocomplete="off" novalidate>
+                <label for="guardMaxBetsInput">MAX CLICKS PER MATCH</label>
+                <input id="guardMaxBetsInput" type="number" min="0" step="1" required>
+                <small class="status-line">Warning-only monitor; it never blocks clicks. 0 disables the click-count warning. Clicks are reported asynchronously. Changes reset when the app restarts.</small>
+                <button type="button" id="saveGuardSettingsBtn" class="launch-btn">
+                  <i class="fa-solid fa-shield-halved"></i> APPLY MONITOR
+                </button>
+                <small id="guardSettingsStatus" class="status-line" aria-live="polite"></small>
+
+                <div class="option-group" data-group="Delivery">
+                  <div class="option-row">
+                    <span class="option-label" id="deliveryLabel">DELIVERY RUN OVER/UNDER</span>
+                    <button type="button" class="engine-radio" id="delivery" aria-labelledby="deliveryLabel" aria-controls="ddDelivery" aria-expanded="false" aria-pressed="false" data-target="ddDelivery" data-kind="delivery">
+                      <span class="engine-radio-dot" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <div class="dropdown" id="ddDelivery" hidden>
+                    <label class="service-key-label" for="deliveryServiceKey">SERVICE KEY</label>
+                    <div class="service-key-field">
+                      <input id="deliveryServiceKey" class="service-key-input" type="password" autocomplete="off">
+                      <button type="button" class="service-key-toggle" aria-label="Show service key" aria-pressed="false" title="Show service key"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <small class="service-key-status" aria-live="polite"></small>
+                    <div class="btns">
+                      <button type="button" class="start-mode" data-mode="solo">SOLO</button>
+                      <button type="button" class="start-mode" data-mode="hybrid">HYBRID</button>
+                      <button type="button" class="edit" title="Edit service key"><i class="fa-solid fa-pen"></i></button>
+                      <button type="button" class="stop" title="Cancel clicker">CANCEL</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="option-group" data-group="Wicket">
+                  <div class="option-row">
+                    <span class="option-label" id="wicketLabel">WICKET IN FALL</span>
+                    <button type="button" class="engine-radio" id="wk" aria-labelledby="wicketLabel" aria-controls="ddWicket" aria-expanded="false" aria-pressed="false" data-target="ddWicket" data-kind="wicket">
+                      <span class="engine-radio-dot" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <div class="dropdown" id="ddWicket" hidden>
+                    <label class="service-key-label" for="wicketServiceKey">SERVICE KEY</label>
+                    <div class="service-key-field">
+                      <input id="wicketServiceKey" class="service-key-input" type="password" autocomplete="off">
+                      <button type="button" class="service-key-toggle" aria-label="Show service key" aria-pressed="false" title="Show service key"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <small class="service-key-status" aria-live="polite"></small>
+                    <div class="btns">
+                      <button type="button" class="start-mode" data-mode="solo">SOLO</button>
+                      <button type="button" class="start-mode" data-mode="hybrid">HYBRID</button>
+                      <button type="button" class="edit" title="Edit service key"><i class="fa-solid fa-pen"></i></button>
+                      <button type="button" class="stop" title="Cancel clicker">CANCEL</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="option-group" data-group="Batsman">
+                  <div class="option-row">
+                    <span class="option-label" id="batsmanLabel">BATSMAN UNDER</span>
+                    <button type="button" class="engine-radio" id="bat" aria-labelledby="batsmanLabel" aria-controls="ddBatsman" aria-expanded="false" aria-pressed="false" data-target="ddBatsman" data-kind="batsman">
+                      <span class="engine-radio-dot" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <div class="dropdown" id="ddBatsman" hidden>
+                    <label class="service-key-label" for="batsmanServiceKey">SERVICE KEY</label>
+                    <div class="service-key-field">
+                      <input id="batsmanServiceKey" class="service-key-input" type="password" autocomplete="off">
+                      <button type="button" class="service-key-toggle" aria-label="Show service key" aria-pressed="false" title="Show service key"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                    </div>
+                    <small class="service-key-status" aria-live="polite"></small>
+                    <div class="btns">
+                      <button type="button" class="start-mode" data-mode="solo">SOLO</button>
+                      <button type="button" class="start-mode" data-mode="hybrid">HYBRID</button>
+                      <button type="button" class="edit" title="Edit service key"><i class="fa-solid fa-pen"></i></button>
+                      <button type="button" class="stop" title="Cancel clicker">CANCEL</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <div>
+          <div class="tag">
+            <i class="fa-solid fa-terminal"></i> Terminal
+            <button type="button" id="clearTerminal" class="refresh-fixtures" style="margin-left:auto">Clear</button>
+          </div>
+          <div class="terminal-panes" id="terminalPanes" data-clicker-count="0">
+            <section class="terminal-pane regular-pane">
+              <div class="terminal-pane-toolbar regular-pane-toolbar">
+                <button type="button" class="terminal-clear-btn" id="clearRegularTerminal">Clear</button>
+              </div>
+              <ul class="terminal regular-terminal" id="terminal"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-sidebar">
+        <div>
+          <div class="tag"><i class="fa-regular fa-hand-pointer"></i> Event movement</div>
+          <div class="bars" title="Res: server-to-client latency; D/B/W: click latency in milliseconds">
+            <canvas id="eventChart" role="img" aria-label="Event movement latency: Res, Delivery, Batsman, and Wicket"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <div class="tag">
+            <i class="fa-solid fa-temperature-full"></i> Indicator
+            <div class="clicker-stats" aria-live="polite">
+              <span title="Last run clicked by Delivery">RUN:<b id="deliveryRun">--</b></span>
+              <span title="Successful Wicket clicks">W:<b id="wicketClicks">0</b></span>
+              <span title="Successful Batsman clicks">B:<b id="batsmanClicks">0</b></span>
+            </div>
+          </div>
+          <div class="rings" id="rings"></div>
+        </div>
+
+        <div>
+          <div class="tag"><i class="fa-regular fa-clock"></i> Latency</div>
+          <div class="latency">
+            <canvas id="latChart" width="130" height="130"></canvas>
+            <div class="legend">
+              <div title="EntitySports event to server"><span style="background:var(--red)"></span><b>S</b><b id="lgR">0ms</b></div>
+              <div title="Server to client (clicker)"><span style="background:var(--cyan)"></span><b>C</b><b id="lgB">0ms</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMsg" hidden>
+  <div class="modal">
+    <h3 id="modalTitle">Stop all activity?</h3>
+    <p id="modalMsg">This will turn off Auto, stop live updates, and stop all running clickers. The browser window will remain open.</p>
+    <div class="modal-actions">
+      <button id="modalCancel" class="btn-ghost">Cancel</button>
+      <button id="modalOk" class="btn-danger">Stop all</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

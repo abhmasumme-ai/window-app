@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Dark Mulling System — Sign up & Download</title>
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <div class="bg-orb orb-a" aria-hidden="true"></div>
+  <div class="bg-orb orb-b" aria-hidden="true"></div>
+
+  <main>
+    <header>
+      <div class="brand">
+        <img src="landing-logo.png" alt="Dark Mulling System logo" width="76" height="76">
+      </div>
+      <h1>Create your account</h1>
+      <p>Sign up and download the Windows app.</p>
+    </header>
+
+    <div class="columns">
+      <section class="card" aria-labelledby="signupTitle">
+        <div class="card-badge">SIGN UP</div>
+        <h2 id="signupTitle">New account</h2>
+        <p class="muted">Your account will be activated automatically after signup.</p>
+
+        <form id="signupForm" novalidate>
+          <label for="username">Username</label>
+          <input id="username" name="username" required minlength="3" maxlength="32"
+                 pattern="[A-Za-z0-9_.-]{3,32}" autocomplete="username"
+                 placeholder="Enter your username">
+
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required maxlength="254"
+                 autocomplete="email" placeholder="you@example.com">
+
+          <label for="password">Password (at least 10 characters)</label>
+          <input id="password" name="password" type="password" required minlength="10"
+                 maxlength="1024" autocomplete="new-password" placeholder="••••••••••">
+
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" required
+                 minlength="10" maxlength="1024" autocomplete="new-password"
+                 placeholder="••••••••••">
+
+          <button id="signupButton" type="submit">SIGN UP</button>
+          <p id="signupMessage" class="message" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="downloadTitle">
+        <div class="card-badge">DOWNLOAD</div>
+        <h2 id="downloadTitle">Windows app</h2>
+        <p class="muted">Download the installer once it is ready.</p>
+
+        <p id="downloadStatus" class="message" aria-live="polite">
+          Checking installer availability…
+        </p>
+
+        <a id="downloadLink" class="download" href="/download"
+           download="DarkMullingSystemSetup.exe"
+           aria-disabled="true" tabindex="-1">
+          <span class="download-icon" aria-hidden="true">⬇</span>
+          DOWNLOAD FOR WINDOWS
+        </a>
+
+        <p class="fine-print">
+          If you have any issue with signup or download, contact the server
+          administrator. Passwords are securely hashed before storage. The app
+          requires Windows with Python 3.10+ and an internet connection the first
+          time it runs. Using the clicker requires Tesseract OCR to be installed.
+        </p>
+      </section>
+    </div>
+
+    <footer>Dark Mulling System · © 2025</footer>
+  </main>
+
+  <script src="/landing.js"></script>
+</body>
+</html>

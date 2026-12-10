@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dark Mulling System Admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <main id="loginView" class="login-view">
+    <section class="login-card">
+      <div class="login-brand">
+        <img class="brand-mark" src="/landing-logo.png" alt="Dark Mulling System logo" width="54" height="54">
+        <div>
+          <div class="eyebrow">Dark Mulling System</div>
+          <h1>Admin Panel</h1>
+        </div>
+      </div>
+      <p class="login-sub">Database and user access management</p>
+
+      <form id="loginForm">
+        <label for="identifier">Username or email</label>
+        <input id="identifier" autocomplete="username" placeholder="admin@example.com" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+
+        <button type="submit">Sign in</button>
+        <p id="loginError" class="error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+
+  <main id="adminView" class="admin-view" hidden>
+    <header class="topbar">
+      <div class="brand-lockup">
+        <img class="brand-mark small" src="/landing-logo.png" alt="Dark Mulling System logo" width="46" height="46">
+        <div>
+          <div class="eyebrow">Dark Mulling System</div>
+          <h1>Admin Control</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="adminIdentity" class="identity"></span>
+        <button id="logoutButton" class="button secondary" type="button">Logout</button>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="Database status">
+      <article class="stat-card"><span>Database</span><strong id="databaseName">—</strong></article>
+      <article class="stat-card"><span>Database size</span><strong id="databaseSize">—</strong></article>
+      <article class="stat-card"><span>Users</span><strong id="userCount">—</strong></article>
+      <article class="stat-card"><span>Active sessions</span><strong id="activeSessions">—</strong></article>
+      <article class="stat-card"><span>Admins</span><strong id="adminCount">—</strong></article>
+      <article class="stat-card"><span>Disabled users</span><strong id="disabledCount">—</strong></article>
+    </section>
+
+    <section class="panel token-panel">
+      <div class="panel-head">
+        <div>
+          <h2>EntitySports push token</h2>
+          <p>One global token is used by desktop app logins to connect to the live feed.</p>
+        </div>
+        <div class="token-status">
+          <span>Current status</span>
+          <strong id="entityPushTokenStatus">Checking…</strong>
+        </div>
+      </div>
+      <div class="token-settings">
+        <form id="entityPushTokenForm" class="token-form">
+          <div class="token-field">
+            <label for="entityPushToken">Replace global token</label>
+            <input id="entityPushToken" name="token" type="password" autocomplete="off"
+              spellcheck="false" placeholder="Enter the new EntitySports token" required>
+          </div>
+          <button class="button primary" type="submit">Save token</button>
+        </form>
+        <p class="token-help">The saved token is never displayed here. After changing it, desktop users must log out and back in to reconnect with the new token.</p>
+        <p id="entityPushTokenError" class="error" role="alert"></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>User management</h2>
+          <p>Control approval, roles, account status and active sessions.</p>
+        </div>
+        <div class="toolbar">
+          <button id="refreshButton" class="button secondary" type="button">Refresh</button>
+          <button id="createUserButton" class="button primary" type="button">Create user</button>
+        </div>
+      </div>
+
+      <p id="adminError" class="error panel-error" role="alert"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Approved</th>
+              <th>Disabled</th>
+              <th>Sessions</th>
+              <th>Registered device</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="createDialog">
+    <form id="createUserForm" method="dialog">
+      <h2>Create user</h2>
+      <label for="newUsername">Username</label>
+      <input id="newUsername" required minlength="3" maxlength="32">
+
+      <label for="newEmail">Email</label>
+      <input id="newEmail" type="email" required>
+
+      <label for="newPassword">Password</label>
+      <input id="newPassword" type="password" required minlength="10">
+
+      <label for="newRole">Role</label>
+      <select id="newRole">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+
+      <label class="checkbox"><input id="newApproved" type="checkbox" checked> Approved</label>
+      <label class="checkbox"><input id="newDisabled" type="checkbox"> Disabled</label>
+
+      <p id="createError" class="error" role="alert"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" data-close-dialog="createDialog">Cancel</button>
+        <button type="submit" class="button primary">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="passwordDialog">
+    <form id="passwordForm" method="dialog">
+      <h2>Reset password</h2>
+      <p id="passwordUserName" class="dialog-sub"></p>
+      <input id="passwordUserId" type="hidden">
+
+      <label for="resetPassword">New password</label>
+      <input id="resetPassword" type="password" required minlength="10">
+
+      <p id="passwordError" class="error" role="alert"></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="button secondary" data-close-dialog="passwordDialog">Cancel</button>
+        <button type="submit" class="button primary">Reset</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+config.json
+users.json
+service_keys.json
+downloads/*.exe

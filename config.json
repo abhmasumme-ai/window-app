@@ -1,0 +1,5 @@
+{
+  "relay_url": "ws://127.0.0.1:8443/relay",
+  "user_key": "usr_demo_key_123",
+  "local_port": 5000
+}
